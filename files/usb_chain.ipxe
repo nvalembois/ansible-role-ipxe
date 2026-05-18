@@ -1,0 +1,6 @@
+#!ipxe
+
+autoboot
+chain --replace http://${dhcp-server}/${uid}/ipxe || goto chain_default
+:chain_default
+chain --replace http://${dhcp-server}/default.ipxe || shell

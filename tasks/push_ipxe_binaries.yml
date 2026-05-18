@@ -1,0 +1,24 @@
+---
+
+- name: Ensure ipxe path
+  ansible.builtin.file:
+    path: '{{ ipxe_path }}'
+    state: directory
+    owner: '{{ ipxe_owner }}'
+    group: '{{ ipxe_group }}'
+    mode: '{{ ipxe_dir_mode }}'
+  become: '{{ ansible_user != "root" }}'
+
+- name: Push ipxe files
+  ansible.builtin.copy:
+    src: '{{ item.src }}'
+    dest: '{{ item.dest }}'
+    owner: '{{ ipxe_owner }}'
+    group: '{{ ipxe_group }}'
+    mode: '{{ ipxe_file_mode }}'
+  become: '{{ ansible_user != "root" }}'
+  loop:
+    - src: '{{ ipxe_tmpdir.path }}/ipxe/src/bin-x86_64-efi/ipxe.efi'
+      dest: '{{ ipxe_path }}/ipxe64.efi'
+    - src: '{{ ipxe_tmpdir.path }}/ipxe/src/bin-i386-efi/ipxe.efi'
+      dest: '{{ ipxe_path }}/ipxe32.efi'

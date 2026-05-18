@@ -1,0 +1,57 @@
+---
+
+- name: Verify ipxe files
+  ansible.builtin.stat: # https://docs.ansible.com/ansible/latest/collections/ansible/builtin/stat_module.html
+    path: '{{ ipxe_path }}/{{ item }}'
+    get_attributes: false
+    get_checksum: false
+    get_mime: false
+  when:
+    - not ipxe_force_rebuild_binaries
+    - not ipxe_build_only
+  changed_when: false
+  register: _ipxe_files
+  loop:
+    - ipxe64.efi
+    - ipxe32.efi
+
+- name: Build ipxe
+  when: >
+    ipxe_force_rebuild_binaries
+      or
+    ipxe_build_only
+      or
+    not _ipxe_files.results|map(attribute='stat.exists') is all
+  block:
+
+    - name: Create tmp directory
+      ansible.builtin.tempfile:
+        state: directory
+      delegate_to: localhost
+      changed_when: false
+      run_once: true
+      check_mode: false
+      register: ipxe_tmpdir
+
+    - name: Build ipxe file
+      ansible.builtin.include_tasks: # https://docs.ansible.com/ansible/latest/collections/ansible/builtin/include_tasks_module.html
+        file: build_ipxe_binaries.yml
+
+    - name: Push ipxe file
+      ansible.builtin.include_tasks: # https://docs.ansible.com/ansible/latest/collections/ansible/builtin/include_tasks_module.html
+        file: push_ipxe_binaries.yml
+      when: not ipxe_build_only
+
+  always:
+
+    - name: Cleanup ipxe tmp dir
+      ansible.builtin.file:
+        state: absent
+        path: '{{ ipxe_tmpdir.path }}'
+      when:
+        - not (keep_build_data | default(ipxe_build_only))
+        - ipxe_tmpdir is success
+      changed_when: false
+      run_once: true
+      check_mode: false
+      delegate_to: localhost

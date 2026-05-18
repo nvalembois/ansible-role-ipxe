@@ -1,0 +1,11 @@
+# defaults file for ipxe
+
+ipxe_force_rebuild_binaries: false
+ipxe_path: /var/lib/ipxe
+ipxe_owner: root
+ipxe_group: root
+ipxe_dir_mode: u=rwx,g=rx,o=rx
+ipxe_file_mode: u=rw,g=r,o=r
+ipxe_chain_file: chain.ipxe
+ipxe_build_only: false
+ipxe_skip_install_packages: false
